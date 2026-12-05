@@ -1,0 +1,43 @@
+{
+  "summary": "Frontend-only E2E test (Playwright, 390x844, Expo web preview) of the local-only 'Система Респекта' app. Tested: Quests (header, filters, complete w/o timer +1/+15XP, journal undo/redo, penalties & heart loss, subtasks, timer ON flow w/ presets, pause/resume, <1min finish no points, 1-min timer auto-complete award, scout 2-min timer, timer survives reload, task editor create/edit/delete w/ mandatory + steps, finish-day penalties/day-result/day counter), Shop (buy/insufficient toast, inventory use, custom reward), Goals (piggy deposits, create goal, monuments incl. 'Первый шаг'), Settings (12 themes switch & persist, hardcore, melody, sound/haptics toggles, save status), Hardcore Game Over + restart, persistence via reload. CRITICAL bug found & FIXED: Shop tab crashed ('Maximum update depth exceeded') due to uncached useSyncExternalStore selectors returning new arrays. After fix everything in scope works. Remaining: Game Over restart button label invisible (red text on red bg), undo of finish-day doesn't revert day counter, deprecated expo-router/unstable-native-tabs import.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Game Over restart button", "issue": "Label 'Начать путь заново' and icon invisible: Button variant='danger' uses fg=c.error while style override sets backgroundColor=c.error -> text same color as bg. Reference: /app/frontend/src/components/Overlays.tsx:93 + ui.tsx:46", "testID": "game-over-restart-button", "priority": "HIGH"},
+      {"component": "Shop screen crash (FIXED by T1)", "issue": "useApp((s)=>s.inventory.filter(...)) returned a new array every getSnapshot -> infinite render loop, ErrorBoundary 'Something went wrong' on opening Лавка. Fixed with useApp(s=>s.inventory)+useMemo. Reference: /app/frontend/app/(tabs)/shop.tsx:35,72", "testID": "shop-screen", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [
+      {"flow": "Undo finish day", "issue": "snapshot() does not include dayCount (nor achievements/unviewedAchievements), so undoing 'Завершение дня' restores points/hearts but header stays 'День 2'. Reference: /app/frontend/src/core/store.ts:171-173", "affected_testIDs": ["header-day", "journal-undo-button"]},
+      {"flow": "Success toasts", "issue": "buy/complete/useItem/contribute show their toast only `if (!ui.toast)`; when a previous toast is still on screen (e.g. tapping quickly), the new feedback toast is suppressed (observed: buy gave no 'Куплено' toast right after task completion). Reference: store.ts:272,370,384,404", "affected_testIDs": ["toast-text"]},
+      {"flow": "Resume paused timer from prompt", "issue": "Paused timer stays as activeTimer, so tapping 'Дальше' opens TimerSheet ('Продолжить') with toast 'Сначала завершите текущий таймер' instead of the timer prompt. Prompt branch 'Продолжить с mm:ss' is only reachable after undo. Functionally resume works (continues from paused remaining), but the toast message is confusing for the same task. Reference: TaskCard.tsx:17", "affected_testIDs": ["task-action-t_home", "timer-prompt-start-button"]}
+    ],
+    "design_issues": [
+      {"screen": "Quests", "issues": ["Touch targets < 44px on web: task-edit-* 28x28 (hitSlop only native), task-scout-* 76x36, filter chips 36h, task-steps-toggle 32h", "Game Over offers 'Отменить последнее действие' which lets a Hardcore player escape Game Over via undo, and journal undo can revert finish-day penalties - confirm this is intended"]}
+    ],
+    "react_native_issues": [
+      {"component": "expo-router/unstable-native-tabs", "issue": "Deprecated import, runtime warns: use 'expo-router/native-tabs'. Reference: /app/frontend/app/(tabs)/_layout.tsx:3"},
+      {"component": "Nested Pressables in TaskCard", "issue": "Card PressableScale wraps task-edit/action/scout/steps Pressables -> web console '<button> cannot contain a nested <button>' hydration error (web-only). Reference: /app/frontend/src/components/TaskCard.tsx:34"}
+    ]
+  },
+  "test_report_links": ["/app/test_reports/iteration_1.json"],
+  "action_items": [
+    "Fix Game Over restart button contrast (use variant with light fg, e.g. pass fg override or variant 'primary' with error bg + onError text) - Overlays.tsx:93",
+    "Include dayCount (and achievements/unviewedAchievements if desired) in snapshot() so undo of 'Завершение дня' reverts the day counter",
+    "Replace `if (!ui.toast)` suppression with a check for toasts emitted during the current commit (e.g. flushEvents return value)",
+    "Migrate import to 'expo-router/native-tabs' in app/(tabs)/_layout.tsx",
+    "Increase touch targets of scout/filter/steps-toggle/edit buttons to >=44px",
+    "Keep the shop.tsx selector fix; avoid derived arrays/objects inside useApp selectors anywhere"
+  ],
+  "critical_code_review_comments": [
+    "useApp is useSyncExternalStore with selector applied in getSnapshot - any selector that returns a new array/object causes infinite loop; only shop.tsx had it (fixed).",
+    "TimerPromptSheet.start: `allow = alarmOn` ignores permission result; harmless since notify fails silently, but dead logic.",
+    "Penalties with points already negative cost a heart on every tap (p_game -5 x3 from 0 => 3 hearts lost) - matches spec but harsh; verify intended."
+  ],
+  "updated_files": ["/app/frontend/app/(tabs)/shop.tsx"],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "~92% (all requested flows pass after shop fix; Game Over button label invisible, undo day counter bug)"},
+  "seed_data_creation": "None. Each Playwright run used a fresh browser context with localStorage cleared; TEST_ tasks/rewards/goals created only in those ephemeral contexts.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Each browser_automation call is a new context (localStorage not shared between calls) - test persistence via page.reload() in the same script. Toggle state isn't exposed via aria-checked on web. Delete confirm testID is '<delete-button-testID>-confirm' (e.g. task-editor-delete-button-confirm). Stepper input testID: timer-prompt-duration-input. Toast text: toast-text. Hearts count via aria-label of header-hearts.",
+  "rca_of_issue": "Shop crash: shop.tsx ShopGrid/InventoryList used useApp((s)=>s.inventory.filter(...)); useSyncExternalStore requires a cached snapshot, new array each call -> 'The result of getSnapshot should be cached' -> Maximum update depth exceeded. Mitigation applied: select s.inventory and derive with useMemo. Verified shop/inventory/reward editor work after fix."
+}

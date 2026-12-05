@@ -1,35 +1,68 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { LogBox, StyleSheet } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ActivityIndicator, LogBox, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
-import { queryClient } from "@/src/query-client";
+import { GameOver, SheetHost, TimerWatcher, ToastHost } from "@/src/components/Overlays";
+import { loadApp, useUi } from "@/src/core/store";
+import { useTheme } from "@/src/theme";
 
-// Disable logbox errors etc so that users can see the app
-// and agent works as expected.
-LogBox.ignoreAllLogs(true)
+LogBox.ignoreAllLogs(true);
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
-  // One app level ErrorBoundary; a render crash shows a reload screen
-  // instead of a blank app. GestureHandlerRootView must wrap the whole tree
-  // or any gesture/swipe/drawer screen crashes in Expo Go.
+  const [fontsLoaded, fontError] = useFonts({
+    "Unbounded-ExtraBold": require("../assets/fonts/Unbounded-ExtraBold.ttf"),
+    "Unbounded-SemiBold": require("../assets/fonts/Unbounded-SemiBold.ttf"),
+    "Onest-Regular": require("../assets/fonts/Onest-Regular.ttf"),
+    "Onest-Medium": require("../assets/fonts/Onest-Medium.ttf"),
+    "Onest-SemiBold": require("../assets/fonts/Onest-SemiBold.ttf"),
+    "Onest-Bold": require("../assets/fonts/Onest-Bold.ttf"),
+    // Prewarm the icon font so icons render immediately (Expo Go Android).
+    MaterialDesignIcons: require("@react-native-vector-icons/material-design-icons/fonts/MaterialDesignIcons.ttf"),
+  });
+  const loaded = useUi((u) => u.loaded);
+  const { colors: c, scheme } = useTheme();
+
+  useEffect(() => { void loadApp(); }, []);
+  const ready = (fontsLoaded || Boolean(fontError)) && loaded;
+  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => undefined); }, [ready]);
+  void MaterialDesignIcons;
+
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
+    <GestureHandlerRootView style={[styles.root, { backgroundColor: c.surface }]}>
+      <SafeAreaProvider>
+        <ErrorBoundary>
           <KeyboardProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            {ready ? (
+              <>
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface } }} />
+                <TimerWatcher />
+                <SheetHost />
+                <GameOver />
+                <ToastHost />
+              </>
+            ) : (
+              <View style={[styles.boot, { backgroundColor: c.surface }]} testID="boot-loading">
+                <ActivityIndicator color={c.brandPrimary} size="large" />
+              </View>
+            )}
           </KeyboardProvider>
-        </QueryClientProvider>
-      </ErrorBoundary>
+        </ErrorBoundary>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
+  root: { flex: 1 },
+  boot: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

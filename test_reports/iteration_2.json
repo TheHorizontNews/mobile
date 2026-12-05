@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only retest (Playwright, 390x844, Expo web) of the iteration_1 fixes. All 5 pass: (1) Game Over restart button is solid red (rgb 255,61,94) with white label/icon, no undo option on the Game Over screen, and restart resets to День 1 / 0 pts / 3 hearts. (2) Finishing the day (День 1→2, -15 penalty, heart lost) and then tapping undo in the journal brings back День 1, the points and the hearts. Redo applies the day again, and the undone state survives a reload. (3) Success toasts are no longer swallowed: completing a task and buying right away shows 'Куплено: Час хобби' over the old '+2 очков' toast, and a second fast buy shows its own toast. (4) Paused timer on t_home: the countdown stops while paused. Tapping 'Дальше' opens timer-sheet with the timer running again (24:59→24:56) and shows no 'Сначала завершите' toast. (5) Shop, Goals and Settings tabs render with no error boundary. All 12 themes are listed and switching theme changes the colours. No page errors. No deprecated packages found; the native-tabs import now uses expo-router/native-tabs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Game Over", "issues": ["Minor: white text on #FF3D5E is about 3.4:1 contrast. That is under the WCAG AA 4.5:1 for 16px text, though the label is bold and readable."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_2.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Every tab screen renders its own RpgHeader, so header testIDs (header-day, header-hearts, header-points-value) appear more than once in the DOM. Tests need a screen scope such as '[data-testid=\"quests-screen\"] [data-testid=\"header-day\"]'.",
+    "Web console shows expo-notifications warnings about push token listeners (web-only, harmless)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "100% (5/5 retest items pass)"},
+  "seed_data_creation": "None. Each run cleared localStorage in a throwaway browser context.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Tab testIDs are tab-quests, tab-shop, tab-goals and tab-settings. Use them instead of text, because get_by_text('Квесты') can hit a hidden element and click through to a shop buy button. Wait about 1.2s after a sheet opens (slide-in animation) or clicks fail with 'outside of the viewport'. Scope header selectors to the visible screen. In the timer prompt, the duration control does not use testID 'timer-prompt-duration' (count was 0), yet the timer still starts after flipping the toggle.",
+  "rca_of_issue": "N/A. All earlier issues are verified fixed."
+}
