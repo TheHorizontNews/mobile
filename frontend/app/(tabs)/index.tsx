@@ -33,6 +33,8 @@ export default function QuestsScreen() {
     reorderTasks(reorderItems(filtered, from, to).map((t) => t.id));
   };
 
+  const openNewTask = () => openSheet({ type: "taskEditor", task: newTaskDraft(filter !== "all" && filter !== "cat_penalty" ? filter : undefined, filter === "cat_penalty" ? "penalty" : "earn") });
+
   const header = (
     <View style={st.listHead}>
       {baseCamp ? (
@@ -67,8 +69,11 @@ export default function QuestsScreen() {
         <Button testID="powerup-pause-button" small variant="ghost" label="Пауза" onPress={() => showToast("Усиление взято. Выдохните и возвращайтесь.", "info")} />
       </Animated.View>
       <View style={st.sectionRow}>
-        <Text style={st.sectionTitle}>Квесты</Text>
-        <Text style={st.hint}>удерживайте, чтобы переставить</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={st.sectionTitle}>Квесты</Text>
+          <Text style={st.hint}>удерживайте карточку, чтобы переставить</Text>
+        </View>
+        <Button testID="header-new-task-button" icon="plus" label="Новая задача" onPress={openNewTask} />
       </View>
     </View>
   );
@@ -127,7 +132,7 @@ const useStyles = makeStyles((c) => ({
   powerIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.info + "22", alignItems: "center", justifyContent: "center" },
   powerTitle: { fontFamily: fonts.bold, fontSize: 14, color: c.onSurface },
   powerText: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: c.muted },
-  sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: spacing.sm },
+  sectionRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.sm },
   sectionTitle: { fontFamily: fonts.display, fontSize: 20, color: c.onSurface },
   hint: { fontFamily: fonts.medium, fontSize: 11, color: c.muted },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },

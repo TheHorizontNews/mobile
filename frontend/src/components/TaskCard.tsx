@@ -52,9 +52,9 @@ export function TaskCard({ task }: { task: Task }) {
           </View>
           <View style={st.body}>
             <View style={st.titleRow}>
-              <Text style={st.title} numberOfLines={2}>{task.title}</Text>
-              <Pressable testID={`task-edit-${task.id}`} hitSlop={10} accessibilityLabel="Редактировать" onPress={() => openSheet({ type: "taskEditor", task })} style={st.editBtn}>
-                <Icon name="edit" size={16} color={c.muted} />
+              <Text style={st.title}>{task.title}</Text>
+              <Pressable testID={`task-edit-${task.id}`} hitSlop={8} accessibilityLabel="Редактировать" onPress={() => openSheet({ type: "taskEditor", task })} style={st.editBtn}>
+                <Icon name="edit" size={18} color={c.onSurfaceTertiary} />
               </Pressable>
             </View>
             <View style={st.tags}>
@@ -65,26 +65,30 @@ export function TaskCard({ task }: { task: Task }) {
               {paused ? <Text style={[st.tag, st.tagPaused]}>НА ПАУЗЕ</Text> : null}
               {tier && !task.boss ? <Text style={st.tierText} numberOfLines={1}>{tier.name}</Text> : null}
             </View>
-            {task.desc ? <Text style={st.desc} numberOfLines={2}>{task.desc}</Text> : null}
-            <View style={st.meta}>
-              <Text style={[st.pts, { color: penalty ? c.error : c.success }]}>{penalty ? "−" : "+"}{task.points} оч.</Text>
-              <Text style={st.xp}>{penalty ? "−" : "+"}{task.xp} XP</Text>
-              {task.hourly ? <Text style={st.xp}>{task.accumulatedMins || 0}/60 мин</Text> : null}
-            </View>
-            {task.hourly ? <View style={{ marginTop: 6 }}><ProgressBar percent={((task.accumulatedMins || 0) / 60) * 100} color={tint} height={4} /></View> : null}
           </View>
-          <View style={st.actions}>
-            <PressableScale testID={`task-action-${task.id}`} onPress={() => { haptic("light"); onTaskAction(task); }} style={[st.actionBtn, { backgroundColor: penalty ? c.error : c.brandPrimary }]}>
-              <Icon name={penalty ? "alert" : paused ? "play" : task.doneToday ? "redo" : "play"} size={18} color={penalty ? c.onError : c.onBrandPrimary} />
-              <Text style={[st.actionText, { color: penalty ? c.onError : c.onBrandPrimary }]}>{penalty ? `−${task.points}` : paused ? "Дальше" : task.doneToday ? "Ещё" : "Старт"}</Text>
+        </View>
+        {task.desc ? <Text style={st.desc}>{task.desc}</Text> : null}
+        {task.hourly ? (
+          <View style={st.hourly}>
+            <View style={{ flex: 1 }}><ProgressBar percent={((task.accumulatedMins || 0) / 60) * 100} color={tint} height={6} /></View>
+            <Text style={st.xp}>{task.accumulatedMins || 0}/60 мин</Text>
+          </View>
+        ) : null}
+        <View style={st.bottom}>
+          <View style={st.meta}>
+            <Text style={[st.pts, { color: penalty ? c.error : c.success }]}>{penalty ? "−" : "+"}{task.points} оч.</Text>
+            <Text style={st.xp}>{penalty ? "−" : "+"}{task.xp} XP</Text>
+          </View>
+          {!penalty ? (
+            <PressableScale testID={`task-scout-${task.id}`} accessibilityLabel="Разведка 2 минуты" onPress={() => { if (getState().activeTimer) { showToast("Сначала завершите текущий таймер", "info"); return; } void startTimer(task.id, 2, false, true); }} style={st.scoutBtn}>
+              <Icon name="compass" size={16} color={c.onSurfaceSecondary} />
+              <Text style={st.scoutText}>2 мин</Text>
             </PressableScale>
-            {!penalty ? (
-              <PressableScale testID={`task-scout-${task.id}`} onPress={() => { if (getState().activeTimer) { showToast("Сначала завершите текущий таймер", "info"); return; } void startTimer(task.id, 2, false, true); }} style={st.scoutBtn}>
-                <Icon name="compass" size={15} color={c.onSurfaceSecondary} />
-                <Text style={st.scoutText}>2 мин</Text>
-              </PressableScale>
-            ) : null}
-          </View>
+          ) : null}
+          <PressableScale testID={`task-action-${task.id}`} onPress={() => { haptic("light"); onTaskAction(task); }} style={[st.actionBtn, { backgroundColor: penalty ? c.error : c.brandPrimary }]}>
+            <Icon name={penalty ? "alert" : task.doneToday && !paused ? "redo" : "play"} size={18} color={penalty ? c.onError : c.onBrandPrimary} />
+            <Text style={[st.actionText, { color: penalty ? c.onError : c.onBrandPrimary }]}>{penalty ? `Учесть −${task.points}` : paused ? "Дальше" : task.doneToday ? "Ещё" : "Старт"}</Text>
+          </PressableScale>
         </View>
         {task.subtasks.length > 0 ? (
           <Animated.View layout={LinearTransition} style={st.steps}>
@@ -111,16 +115,16 @@ export function TaskCard({ task }: { task: Task }) {
 
 const useStyles = makeStyles((c) => ({
   cell: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
-  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, borderWidth: 1, borderColor: c.surfaceTertiary, padding: spacing.md, paddingLeft: spacing.md + 4, overflow: "hidden" },
+  card: { backgroundColor: c.surfaceSecondary, borderRadius: radius.lg, borderWidth: 1, borderColor: c.surfaceTertiary, padding: spacing.lg, paddingLeft: spacing.lg + 4, overflow: "hidden" },
   penaltyCard: { borderColor: c.error + "55", backgroundColor: c.errorSoft },
   doneCard: { borderColor: c.success + "66" },
   stripe: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4 },
-  row: { flexDirection: "row", gap: spacing.md },
+  row: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   doneBadge: { position: "absolute", right: -4, bottom: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: c.success, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: c.surfaceSecondary },
   body: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 4 },
-  title: { flex: 1, fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: c.onSurface },
-  editBtn: { width: 28, height: 28, alignItems: "center", justifyContent: "center", marginTop: -4 },
+  title: { flex: 1, fontFamily: fonts.bold, fontSize: 17, lineHeight: 23, color: c.onSurface },
+  editBtn: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 },
   tags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 6 },
   tag: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, overflow: "hidden" },
   tagMin: { color: c.onBrandPrimary, backgroundColor: c.brandPrimary },
@@ -128,16 +132,17 @@ const useStyles = makeStyles((c) => ({
   tagPenalty: { color: c.onError, backgroundColor: c.error },
   tagDone: { color: c.onSuccess, backgroundColor: c.success },
   tagPaused: { color: c.onSurface, backgroundColor: c.surfaceTertiary },
-  tierText: { fontFamily: fonts.medium, fontSize: 11, color: c.muted, flexShrink: 1 },
-  desc: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.onSurfaceTertiary, marginTop: 6 },
-  meta: { flexDirection: "row", gap: spacing.md, marginTop: 8, alignItems: "center" },
-  pts: { fontFamily: fonts.display, fontSize: 13 },
-  xp: { fontFamily: fonts.semibold, fontSize: 12, color: c.muted },
-  actions: { width: 76, gap: spacing.sm, alignItems: "stretch" },
-  actionBtn: { height: 44, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
-  actionText: { fontFamily: fonts.bold, fontSize: 13 },
-  scoutBtn: { height: 40, borderRadius: 12, borderWidth: 1, borderColor: c.surfaceTertiary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
-  scoutText: { fontFamily: fonts.semibold, fontSize: 12, color: c.onSurfaceSecondary },
+  tierText: { fontFamily: fonts.medium, fontSize: 12, color: c.muted, flexShrink: 1 },
+  desc: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: c.onSurfaceSecondary, marginTop: spacing.md },
+  hourly: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md },
+  bottom: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.surfaceTertiary },
+  meta: { flex: 1, flexDirection: "row", gap: spacing.md, alignItems: "center" },
+  pts: { fontFamily: fonts.display, fontSize: 15 },
+  xp: { fontFamily: fonts.semibold, fontSize: 13, color: c.onSurfaceTertiary },
+  actionBtn: { height: 44, paddingHorizontal: spacing.lg, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  actionText: { fontFamily: fonts.bold, fontSize: 15 },
+  scoutBtn: { height: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: c.surfaceTertiary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  scoutText: { fontFamily: fonts.semibold, fontSize: 14, color: c.onSurfaceSecondary },
   steps: { marginTop: spacing.md, borderTopWidth: 1, borderTopColor: c.surfaceTertiary, paddingTop: spacing.sm },
   stepsHead: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32 },
   stepsText: { fontFamily: fonts.semibold, fontSize: 13, color: c.onSurfaceSecondary },

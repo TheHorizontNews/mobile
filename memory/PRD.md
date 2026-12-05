@@ -25,6 +25,8 @@
 - Shop (create/edit/delete rewards), inventory, piggy goals (create/edit/delete, refund on delete)
 - 11 achievements (3 hidden); settings for theme, mode, melody, volume, sound, haptics and notification permission; backup
 
+- Dec 2026 fixes: visible «Новая задача» button on Quests; sheets now centered dialogs (no hidden buttons under Android nav bar); readable task cards (full title/desc, bottom action row)
+
 ## Backlog
 - P1: category constructor; vows (обеты) and bestiary from the legacy v4
 - P2: home-screen widget for the timer; weekly statistics charts

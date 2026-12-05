@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only retest at 390x844 of the 3 user bugs plus regressions. All requested flows pass. (1) header-new-task-button sits next to the 'Квесты' title and fab-new-task-button is bottom-right; both open task-editor-sheet, and creating 'TEST_FAB задача' adds it to the list. (2) The timer-prompt-sheet for t_hard opens as a centered dialog (y 218-626 inside the 844px viewport). One tap on timer-prompt-start-button closes the sheet and moves points from 0 to 5. journal-sheet is centered (y 265-578). task-editor-sheet fills the screen with 16px margins and its Save button is fully visible (y 763-811). sheet-close-button closes both. (3) Task card titles are not truncated: 'Глубокая работа / Карьера' wraps to 2 lines and no title overflows. The description is shown in full. The bottom row shows points/XP, '2 мин' (scout starts a 2-minute timer banner) and 'Старт'. (4) p_scroll subtracts 2 (5 to 3). The penalty filter shows only p_scroll and p_game, and 'Все' shows 8 cards. At the bottom of the list, finish-day-button (y 590) is clear of the FAB (y 704) and receives clicks. Two minor design issues remain.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Quests (resting scroll position)", "issues": [
+        "The FAB (x 314-374, y 704-764) covers the right part of the first visible card's 'Старт' button (task-action-t_work, x 256-357, y 672-716) and the '0/60 мин' label. With the scout timer banner showing, it covers most of 'Старт'. The user can scroll to reach it. Consider extra right padding on the card action row, hiding the FAB while scrolling, or a smaller extended FAB.",
+        "header-new-task-button is 36px tall, below the 44px minimum touch target."
+      ]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_3.json"],
+  "action_items": [
+    "(Minor) Stop the FAB overlapping card action buttons at rest, e.g. with a right inset or by hiding the FAB on scroll.",
+    "(Minor) Raise header-new-task-button to a minimum height of 44."
+  ],
+  "critical_code_review_comments": [
+    "Sheet.tsx: a centered Modal with maxHeight 100% and safe-area padding is correct. The footer sits outside the scroll view, so it stays visible.",
+    "index.tsx: the 'new-task-button' footer handler duplicates openNewTask logic. The only difference is the penalty-kind default, so a small DRY cleanup is possible."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% (all requested checks pass; 2 minor design notes)"},
+  "seed_data_creation": "None persisted. A TEST_FAB task was created in a throwaway browser context after localStorage.clear().",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Scope selectors with '[data-testid=\"quests-screen\"]'. Wait about 1.2s after a sheet opens. With the timer toggle off by default, timer-prompt-start-button reads 'Отметить выполненной' and awards points immediately. Scrolling with mouse.wheel at (195,500) works on the ReorderableList.",
+  "rca_of_issue": "N/A"
+}
