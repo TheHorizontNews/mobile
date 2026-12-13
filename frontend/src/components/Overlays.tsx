@@ -5,12 +5,12 @@ import Animated, { FadeInUp, FadeOutUp, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { playSound } from "@/src/core/feedback";
-import { finishTimer, getState, restartAfterGameOver, timerElapsed, useApp, useUi } from "@/src/core/store";
+import { finishTimer, getState, restartAfterGameOver, rolloverIfNeeded, timerElapsed, useApp, useUi } from "@/src/core/store";
 import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
 import { GoalEditorSheet, RewardEditorSheet, TaskEditorSheet } from "./EditorSheets";
 import { Icon } from "./Icon";
-import { DayResultSheet, JournalSheet, TimerPromptSheet, TimerSheet } from "./TimerSheets";
+import { DayReportSheet, JournalSheet, LevelUpSheet, ReviewSheet, TimerPromptSheet, TimerSheet } from "./TimerSheets";
 import { Button } from "./ui";
 
 export function SheetHost() {
@@ -23,7 +23,9 @@ export function SheetHost() {
     case "rewardEditor": return <RewardEditorSheet item={sheet.item} />;
     case "goalEditor": return <GoalEditorSheet goal={sheet.goal} />;
     case "journal": return <JournalSheet />;
-    case "dayResult": return <DayResultSheet text={sheet.text} tone={sheet.tone} />;
+    case "review": return <ReviewSheet key={sheet.pending.taskId + sheet.pending.minutes} pending={sheet.pending} />;
+    case "levelUp": return <LevelUpSheet level={sheet.level} gift={sheet.gift} />;
+    case "dayReport": return <DayReportSheet report={sheet.report} />;
   }
 }
 
@@ -41,6 +43,17 @@ export function ToastHost() {
       </Animated.View>
     </View>
   );
+}
+
+/** Closes the day automatically at local midnight while the app is open. */
+export function DayWatcher() {
+  const loaded = useUi((u) => u.loaded);
+  useEffect(() => {
+    if (!loaded) return;
+    const id = setInterval(rolloverIfNeeded, 30000);
+    return () => clearInterval(id);
+  }, [loaded]);
+  return null;
 }
 
 /** Auto-finishes the focus timer when time is up, also after the app returns from background. */

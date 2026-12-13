@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,7 +15,9 @@ export default function ShopScreen() {
   const st = useStyles();
   const insets = useSafeAreaInsets();
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
+  const { seg } = useLocalSearchParams<{ seg?: string }>();
   const [tab, setTab] = useState<"shop" | "inv">("shop");
+  useEffect(() => { if (seg) setTab(seg as "shop" | "inv"); }, [seg]);
   const owned = useApp((s) => s.inventory.filter((i) => i.count > 0).length);
   return (
     <View style={st.screen} testID="shop-screen">

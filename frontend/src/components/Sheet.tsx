@@ -8,16 +8,17 @@ import { fonts, radius, spacing, useTheme } from "@/src/theme";
 
 import { Icon } from "./Icon";
 
-export function Sheet({ visible, title, eyebrow, onClose, children, footer, testID }: {
-  visible: boolean; title: string; eyebrow?: string; onClose: () => void; children: ReactNode; footer?: ReactNode; testID?: string;
+export function Sheet({ visible, title, eyebrow, onClose, children, footer, testID, dismissable = true }: {
+  visible: boolean; title: string; eyebrow?: string; onClose: () => void; children: ReactNode; footer?: ReactNode; testID?: string; dismissable?: boolean;
 }) {
+  const close = dismissable ? onClose : () => undefined;
   const { colors: c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={close}>
       <View style={[styles.root, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg }]}>
         <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, { backgroundColor: c.backdrop }]}>
-          <Pressable testID="sheet-backdrop" style={StyleSheet.absoluteFill} onPress={onClose} />
+          <Pressable testID="sheet-backdrop" style={StyleSheet.absoluteFill} onPress={close} />
         </Animated.View>
         <Animated.View
           testID={testID}
@@ -29,9 +30,11 @@ export function Sheet({ visible, title, eyebrow, onClose, children, footer, test
               {eyebrow ? <Text style={[styles.eyebrow, { color: c.brandPrimary }]}>{eyebrow}</Text> : null}
               <Text style={[styles.title, { color: c.onSurface }]} numberOfLines={2}>{title}</Text>
             </View>
-            <Pressable testID="sheet-close-button" accessibilityLabel="Закрыть" onPress={onClose} style={[styles.close, { backgroundColor: c.surfaceSecondary }]}>
-              <Icon name="close" size={20} color={c.onSurface} />
-            </Pressable>
+            {dismissable ? (
+              <Pressable testID="sheet-close-button" accessibilityLabel="Закрыть" onPress={onClose} style={[styles.close, { backgroundColor: c.surfaceSecondary }]}>
+                <Icon name="close" size={20} color={c.onSurface} />
+              </Pressable>
+            ) : null}
           </View>
           <KeyboardAwareScrollView
             bottomOffset={footer ? 96 : 24}

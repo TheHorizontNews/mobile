@@ -1,5 +1,6 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +16,9 @@ export default function GoalsScreen() {
   const st = useStyles();
   const insets = useSafeAreaInsets();
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
+  const { seg } = useLocalSearchParams<{ seg?: string }>();
   const [tab, setTab] = useState<"piggy" | "ach">("piggy");
+  useEffect(() => { if (seg) setTab(seg as "piggy" | "ach"); }, [seg]);
   const unviewed = useApp((s) => s.unviewedAchievements);
   useFocusEffect(useCallback(() => { if (tab === "ach") markAchievementsViewed(); }, [tab]));
   return (

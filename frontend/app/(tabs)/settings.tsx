@@ -7,10 +7,12 @@ import { Icon } from "@/src/components/Icon";
 import { RpgHeader } from "@/src/components/RpgHeader";
 import { Button, SectionTitle, Segmented, Toggle } from "@/src/components/ui";
 import { exportBackup, pickBackup } from "@/src/core/backup";
-import { MELODIES } from "@/src/core/data";
+import { ALERT_TYPES, MELODIES } from "@/src/core/data";
 import { playSound, type SoundId } from "@/src/core/feedback";
 import { getNotifyPermission, openAppSettings, requestNotifyPermission, type NotifyPermission } from "@/src/core/notify";
-import { getState, importState, setAlarmSettings, setDifficulty, setTheme, showToast, useApp, useUi } from "@/src/core/store";
+import { getState, importState, setAlarmSettings, setDifficulty, setTheme, showToast, startTutorial, useApp, useUi } from "@/src/core/store";
+import type { AlertType } from "@/src/core/types";
+import { router } from "expo-router";
 import { usesNativeTabs } from "@/src/navigation";
 import { fonts, makeStyles, radius, spacing, THEME_LIST, useTheme } from "@/src/theme";
 
@@ -91,6 +93,23 @@ export default function SettingsScreen() {
             </Pressable>
           );
         })}
+        <Text style={st.h}>Тип сигнала</Text>
+        {ALERT_TYPES.map((a) => {
+          const active = alarm.alertType === a.id;
+          return (
+            <Pressable key={a.id} testID={`alert-type-${a.id}`} onPress={() => setAlarmSettings({ alertType: a.id as AlertType })} style={[st.melody, active && { borderColor: c.brandPrimary, backgroundColor: c.brandTertiary }]}>
+              <Icon name={a.icon} size={20} color={active ? c.brandPrimary : c.muted} />
+              <View style={{ flex: 1 }}>
+                <Text style={st.cardTitle}>{a.name}</Text>
+                <Text style={st.cardText}>{a.desc}</Text>
+              </View>
+              {active ? <Icon name="check" size={18} color={c.brandPrimary} /> : null}
+            </Pressable>
+          );
+        })}
+        {alarm.alertType === "alarm" ? <Toggle testID="repeat-alarm-toggle" label="Повторять сигнал" hint="Ещё 2 напоминания с интервалом в минуту" value={alarm.repeatAlarm} onChange={(v) => setAlarmSettings({ repeatAlarm: v })} /> : null}
+        <Text style={st.note}>Будильник использует отдельный канал уведомлений с приоритетом «будильник» и работает на заблокированном экране. В режиме «Не беспокоить» разрешите Corewager в настройках телефона.</Text>
+        <View style={{ height: spacing.md }} />
         <View style={st.volume}>
           <Icon name="volume" size={20} color={c.onSurfaceSecondary} />
           <Text style={[st.cardTitle, { flex: 1 }]}>Громкость</Text>
@@ -112,6 +131,9 @@ export default function SettingsScreen() {
         <Text style={st.h}>Отклик</Text>
         <Toggle testID="sound-toggle" label="Звуки действий" hint="Выполнение, покупка, штраф, монумент" value={alarm.soundOn} onChange={(v) => setAlarmSettings({ soundOn: v })} />
         <Toggle testID="haptics-toggle" label="Вибрация" hint="Тактильный отклик на нажатия" value={alarm.hapticsOn} onChange={(v) => setAlarmSettings({ hapticsOn: v })} />
+
+        <Text style={st.h}>Обучение</Text>
+        <Button testID="restart-tutorial-button" variant="ghost" icon="school" label="Пройти обучение заново" onPress={() => { router.navigate("/"); setTimeout(startTutorial, 350); }} full />
 
         <Text style={st.h}>Данные</Text>
         <View style={{ gap: spacing.sm }}>

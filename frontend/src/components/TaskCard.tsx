@@ -22,10 +22,14 @@ export function onTaskAction(task: Task) {
   openSheet({ type: "timerPrompt", task });
 }
 
-export function TaskCard({ task }: { task: Task }) {
+export function DraggableTaskCard({ task }: { task: Task }) {
+  const drag = useReorderableDrag();
+  return <TaskCard task={task} onDrag={drag} />;
+}
+
+export function TaskCard({ task, onDrag }: { task: Task; onDrag?: () => void }) {
   const st = useStyles();
   const { colors: c } = useTheme();
-  const drag = useReorderableDrag();
   const [open, setOpen] = useState(false);
   const penalty = task.kind === "penalty";
   const done = task.subtasks.filter((s) => s.done).length;
@@ -40,7 +44,7 @@ export function TaskCard({ task }: { task: Task }) {
         scaleTo={0.985}
         container
         delayLongPress={280}
-        onLongPress={() => { haptic("medium"); drag(); }}
+        onLongPress={onDrag ? () => { haptic("medium"); onDrag(); } : undefined}
         onPress={() => task.subtasks.length && setOpen((v) => !v)}
         style={[st.card, penalty && st.penaltyCard, task.doneToday && st.doneCard]}
       >
@@ -124,7 +128,7 @@ const useStyles = makeStyles((c) => ({
   body: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 4 },
   title: { flex: 1, fontFamily: fonts.bold, fontSize: 17, lineHeight: 23, color: c.onSurface },
-  editBtn: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 },
+  editBtn: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 },
   tags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 6 },
   tag: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, overflow: "hidden" },
   tagMin: { color: c.onBrandPrimary, backgroundColor: c.brandPrimary },

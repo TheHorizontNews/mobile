@@ -10,7 +10,8 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
-import { GameOver, SheetHost, TimerWatcher, ToastHost } from "@/src/components/Overlays";
+import { MenuHost, TutorialHost } from "@/src/components/NavOverlays";
+import { DayWatcher, GameOver, SheetHost, TimerWatcher, ToastHost } from "@/src/components/Overlays";
 import { loadApp, useUi } from "@/src/core/store";
 import { useTheme } from "@/src/theme";
 
@@ -44,8 +45,14 @@ export default function RootLayout() {
             <StatusBar style={scheme === "dark" ? "light" : "dark"} />
             {ready ? (
               <>
-                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface } }} />
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface } }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="calendar" options={{ animation: "slide_from_right" }} />
+                </Stack>
                 <TimerWatcher />
+                <DayWatcher />
+                <MenuHost />
+                <TutorialHost />
                 <SheetHost />
                 <GameOver />
                 <ToastHost />

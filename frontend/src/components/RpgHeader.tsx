@@ -1,11 +1,13 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { requiredXp } from "@/src/core/data";
-import { finishTimer, openSheet, pauseTimer, resumeTimer, timerElapsed, useApp } from "@/src/core/store";
+import { finishTimer, openSheet, pauseTimer, resumeTimer, setMenuOpen, timerElapsed, useApp } from "@/src/core/store";
+import { useTutorialTarget } from "@/src/core/tutorial";
+
+import { BrandLogo } from "./BrandLogo";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 import { Icon } from "./Icon";
@@ -33,30 +35,39 @@ export function RpgHeader() {
   const day = useApp((s) => s.dayCount);
   const streak = useApp((s) => s.streak);
   const need = requiredXp(level);
+  const menuRef = useTutorialTarget("menu");
+  const heartsRef = useTutorialTarget("hearts");
+  const balanceRef = useTutorialTarget("balance");
+  const xpRef = useTutorialTarget("xp");
   return (
     <View style={[st.wrap, { paddingTop: insets.top + spacing.sm }]} testID="rpg-header">
       <View style={st.row}>
-        <LinearGradient colors={[c.brandPrimary, c.brandSecondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.mark}>
-          <Icon name="shield" size={22} color={c.onBrandPrimary} />
-        </LinearGradient>
+        <View ref={menuRef} collapsable={false}>
+          <Pressable testID="burger-menu-button" accessibilityLabel="Открыть меню" onPress={() => setMenuOpen(true)} style={st.burger}>
+            <Icon name="menu" size={24} color={c.onSurface} />
+          </Pressable>
+        </View>
+        <BrandLogo size={38} />
         <View style={{ flex: 1 }}>
-          <Text style={st.brand} numberOfLines={1}>Респект</Text>
+          <Text style={st.brand} numberOfLines={1}>Corewager</Text>
           <View style={st.subRow}>
             <Text style={st.sub} testID="header-day">День {day}</Text>
             {streak > 0 ? <View style={st.streak}><Icon name="fire" size={12} color={c.warning} /><Text style={[st.sub, { color: c.warning }]}>{streak}</Text></View> : null}
           </View>
         </View>
-        <View style={st.hearts} testID="header-hearts" accessibilityLabel={`${hearts} из ${maxHearts} сердец`}>
+        <View ref={heartsRef} collapsable={false} style={st.hearts} testID="header-hearts" accessibilityLabel={`${hearts} из ${maxHearts} сердец`}>
           {Array.from({ length: maxHearts }, (_, i) => (
             <Icon key={i} name={i < hearts ? "heart" : "heartEmpty"} size={19} color={i < hearts ? c.heart : c.muted} />
           ))}
         </View>
-        <PressableScale testID="header-balance-button" accessibilityLabel="Открыть журнал" onPress={() => openSheet({ type: "journal" })} style={st.balance}>
-          <Text style={st.balanceLabel}>СЧЁТ</Text>
-          <Points value={points} />
-        </PressableScale>
+        <View ref={balanceRef} collapsable={false}>
+          <PressableScale testID="header-balance-button" accessibilityLabel="Открыть журнал" onPress={() => openSheet({ type: "journal" })} style={st.balance}>
+            <Text style={st.balanceLabel}>СЧЁТ</Text>
+            <Points value={points} />
+          </PressableScale>
+        </View>
       </View>
-      <View style={st.xpRow}>
+      <View ref={xpRef} collapsable={false} style={st.xpRow}>
         <View style={st.level} testID="header-level"><Text style={st.levelText}>УР {level}</Text></View>
         <View style={{ flex: 1 }}><ProgressBar percent={(xp / need) * 100} color={c.brandPrimary} height={8} /></View>
         <Text style={st.xpText} testID="header-xp">{xp}/{need} XP</Text>
@@ -103,9 +114,10 @@ function TimerBanner() {
 
 const useStyles = makeStyles((c) => ({
   wrap: { backgroundColor: c.surface, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: c.surfaceSecondary },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  burger: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSecondary, borderWidth: 1, borderColor: c.surfaceTertiary },
   mark: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  brand: { fontFamily: fonts.display, fontSize: 17, color: c.onSurface },
+  brand: { fontFamily: fonts.display, fontSize: 15, color: c.onSurface },
   subRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   sub: { fontFamily: fonts.semibold, fontSize: 12, color: c.muted },
   streak: { flexDirection: "row", alignItems: "center", gap: 2 },

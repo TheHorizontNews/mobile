@@ -1,0 +1,33 @@
+{
+  "summary": "Tested the Corewager Expo web build on the frontend only, at 390x844 with local storage, using 9 Playwright runs. All 10 requested feature areas work end to end. Covered: tutorial ask, 11-step spotlight walkthrough, skip and restart; Corewager header, logo and burger menu routes; free-powerups block and 'Подвести итоги дня' button removed; review popup (it cannot be dismissed, and full/partial/none give 2/ceil-half/0 points and XP); hourly accumulation (14 min recorded -> '46 мин.' hint, default 46, preset 46; 59 min plus a real 1-min timer auto-finished into the review with 1 full hour, then +3 points and accumulated minutes back to 0); presets 15/30/45/60/90 with no 25; timer sheet Pause/Continue (countdown stops while paused), Cancel with confirm ('Таймер отменён' toast, no points); penalties section below tasks, with new tasks inserted above it; p_game gives -5 points and hearts stay at 3; penalty cost stepper set to 7 shows −7; level-up gift sheet ('Заморозка дня', inventory 0->1); future date view and a one-date task shown only on that date (strip and calendar); automatic day close (yesterday at -3 -> report listing 5 missed tasks, hearts 3->2, calendar shows yesterday as partial with a summary, report does not show again after reload); alert types alarm/vibrate/silent, with the repeat toggle shown only for alarm; alert chips in the timer prompt. No page errors. Not tested: native-only notifications, haptics and the alarm on a locked screen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Stepper", "issue": "The Stepper root view does not apply its testID (task-editor-penalty-cost and timer-prompt-duration are missing; only the -minus/-input/-plus children have IDs). Reference: /app/frontend/src/components/EditorParts.tsx", "testID": "task-editor-penalty-cost", "priority": "low"},
+      {"component": "Journal sheet", "issue": "The undo button label is cut off ('Отменить (...') at 390px width", "testID": "journal-undo-button", "priority": "low"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Quests / Burger menu", "issues": ["Some touch targets are below 44px: task-edit-* is 40x40, burger-menu-close is 40x40, filter chips are 36px tall, and new-penalty-button is 36px tall. Add hitSlop or raise minHeight to 44."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [".screenshots/t1_*.jpg … t8_after.jpg (browser automation)"],
+  "action_items": [
+    "Optional: pass testID to the Stepper root in EditorParts.tsx",
+    "Optional: make touch targets at least 44px (task-edit-*, burger-menu-close, filter chips, new-penalty-button)",
+    "Optional: shorten or fit the journal undo button label",
+    "Decide whether hourly accumulatedMins should carry over to the next day. rolloverIfNeeded (store.ts:574) does not reset it, so 14 min from yesterday still count today."
+  ],
+  "critical_code_review_comments": [
+    "store.ts closeDay: if the app is not opened for several days and the balance is negative, it loses one heart per missed day, because points are never reset between closed days. This matches the tutorial text, but 3 or more days away can cause a silent game over. Only the first day's report is shown.",
+    "store.ts:573: past one-date tasks are deleted at rollover, so the calendar only keeps the summary and missed titles for those days, not the task records.",
+    "notify.ts: the alarm notification uses the 'default' system sound, not the selected melody, while the app is in the background. This is expected; it needs a native build to verify."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% (all 10 requested flows passed; minor design notes only)"},
+  "seed_data_creation": "None. Every run used a fresh browser localStorage. Test tasks were prefixed TEST_.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Storage is double-encoded: JSON.parse(JSON.parse(localStorage['respect_system_v3_rpg'])). The app flushes its in-memory state on unload, so editing localStorage and then reloading gets overwritten. Apply patches with page.add_init_script that reads a TEST_PATCH key before the app boots (also remove respect_system_backup). Each browser_automation run starts with empty storage, so click tutorial-no-button first. The future-day view is read-only and has no task-action-* buttons; check for the task by its text."
+}

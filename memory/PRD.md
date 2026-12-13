@@ -26,6 +26,7 @@
 - 11 achievements (3 hidden); settings for theme, mode, melody, volume, sound, haptics and notification permission; backup
 
 - Dec 2026 fixes: visible «Новая задача» button on Quests; sheets now centered dialogs (no hidden buttons under Android nav bar); readable task cards (full title/desc, bottom action row)
+- Dec 2026 v2 (Corewager): rename + logo/icon/splash; powerups removed; quality review popup (100%/half/0 + comment) after every completion; alarm-type notifications (alarm/vibrate/silent + repeat, Android alarm channel); hourly timer resumes from accumulated minutes; penalties section always below tasks; editable penalty cost; random shop gift on level up; first-open tutorial with spotlight; burger menu; calendar + date strip + dated tasks; automatic day close at local midnight (calendar record, no -5), missed-tasks popup next open; heart lost only at midnight if balance < 0 (per day); timer cancel; presets 30 min
 
 ## Backlog
 - P1: category constructor; vows (обеты) and bestiary from the legacy v4

@@ -16,7 +16,7 @@ const MAP: Record<string, Glyph> = {
   palette: "palette", skull: "skull-crossbones", lock: "lock", volume: "volume-high", bell: "bell-ring", vibrate: "vibrate",
   delete: "delete-outline", chevronDown: "chevron-down", chevronUp: "chevron-up", flag: "flag-checkered", cloud: "content-save-check",
   chest: "treasure-chest", timer: "timer-sand", star: "star", crown: "crown", step: "checkbox-marked-circle-outline",
-  stepEmpty: "checkbox-blank-circle-outline", campfire: "campfire", breath: "weather-windy",
+  stepEmpty: "checkbox-blank-circle-outline", campfire: "campfire", breath: "weather-windy", bellOff: "bell-outline", half: "circle-half-full", menu: "menu", calendar: "calendar-month", chevronLeft: "chevron-left", chevronRight: "chevron-right", info: "information-outline", party: "party-popper", comment: "comment-text-outline", stop: "stop", school: "school",
 };
 
 export function Icon({ name, size = 22, color }: { name: string; size?: number; color: string }) {

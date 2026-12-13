@@ -62,7 +62,12 @@ export function createDefaultState(): AppState {
     lastActiveTimestamp: Date.now(),
     unviewedAchievements: 0,
     activeTimer: null,
-    alarmSettings: { melodyId: "bowl", volume: 80, defaultTimerOn: false, defaultAlarmOn: true, soundOn: true, hapticsOn: true },
+    currentDate: dateKey(),
+    timezone: currentTimezone(),
+    days: {},
+    tutorialSeen: false,
+    pendingDayReport: null,
+    alarmSettings: { melodyId: "bowl", volume: 80, defaultTimerOn: false, defaultAlarmOn: true, soundOn: true, hapticsOn: true, alertType: "alarm", repeatAlarm: true },
     stats: {
       totalEarnedPoints: 0, totalTasksCompleted: 0, timers60Completed: 0,
       conscienceChecksDone: 0, piggyGoalsCompleted: 0, bossTasksCompleted: 0,
@@ -100,5 +105,28 @@ export function createDefaultState(): AppState {
     history: [], undoStack: [], redoStack: [],
   };
 }
+
+export const ALERT_TYPES = [
+  { id: "alarm", name: "Будильник", desc: "Громкий сигнал и вибрация, даже на заблокированном экране и в режиме сна", icon: "bell" },
+  { id: "vibrate", name: "Только вибрация", desc: "Без звука, телефон вибрирует", icon: "vibrate" },
+  { id: "silent", name: "Тихое уведомление", desc: "Просто сообщение в шторке", icon: "bellOff" },
+] as const;
+
+export const QUALITY = [
+  { id: "full", label: "Да, на 100%", desc: "Все очки и XP", factor: 1, icon: "check" },
+  { id: "partial", label: "Частично", desc: "Половина очков", factor: 0.5, icon: "half" },
+  { id: "none", label: "Не сделано", desc: "Без начисления", factor: 0, icon: "close" },
+] as const;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const dateKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const parseKey = (k: string) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+export const addDays = (k: string, n: number) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); };
+export function currentTimezone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "local"; } catch { return "local"; } }
+const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+export const MONTHS_NOM = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+export const WEEKDAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+export const humanDate = (k: string) => { const d = parseKey(k); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+export const tasksForDate = <T extends { date?: string }>(tasks: T[], key: string) => tasks.filter((t) => !t.date || t.date === key);
 
 export const requiredXp = (level: number) => Math.round(100 * Math.pow(level, 1.35));

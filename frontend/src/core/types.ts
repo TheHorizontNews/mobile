@@ -1,3 +1,4 @@
+export type AlertType = "alarm" | "vibrate" | "silent";
 export type TaskKind = "earn" | "penalty";
 export type SaveStatus = "loading" | "saving" | "saved" | "error";
 
@@ -23,7 +24,14 @@ export interface Task {
   subtasks: Subtask[];
   icon: string;
   color: string;
+  date?: string;
 }
+
+export type Quality = "full" | "partial" | "none";
+export interface Completion { id: string; taskId: string; title: string; quality: Quality; comment: string; points: number; xp: number; minutes?: number; at: string }
+export interface DaySummary { total: number; done: number; missed: string[]; success: boolean; balance: number; heartLost: boolean }
+export interface DayRecord { date: string; completions: Completion[]; penalties: { title: string; points: number; at: string }[]; summary?: DaySummary }
+export interface PendingReview { taskId: string; title: string; points: number; xp: number; blocks: number; minutes: number }
 
 export interface InventoryItem {
   id: string;
@@ -86,10 +94,10 @@ export interface TimerSession {
   elapsedSec: number;
   alarmEnabled: boolean;
   scout: boolean;
-  notificationId?: string | null;
+  notificationIds?: string[];
 }
 
-type SnapshotKeys = "bestStreak" | "dayCount" | "points" | "level" | "xp" | "hearts" | "streak" | "tasks" | "inventory" | "piggyBank" | "stats" | "history" | "gameOver";
+type SnapshotKeys = "days" | "bestStreak" | "dayCount" | "points" | "level" | "xp" | "hearts" | "streak" | "tasks" | "inventory" | "piggyBank" | "stats" | "history" | "gameOver";
 export interface Snapshot { label: string; state: Pick<AppState, SnapshotKeys> }
 
 export interface AppState {
@@ -117,5 +125,10 @@ export interface AppState {
   undoStack: Snapshot[];
   redoStack: Snapshot[];
   activeTimer: TimerSession | null;
-  alarmSettings: { melodyId: string; volume: number; defaultTimerOn: boolean; defaultAlarmOn: boolean; soundOn: boolean; hapticsOn: boolean };
+  currentDate: string;
+  timezone: string;
+  days: Record<string, DayRecord>;
+  tutorialSeen: boolean;
+  pendingDayReport: (DaySummary & { date: string }) | null;
+  alarmSettings: { melodyId: string; volume: number; defaultTimerOn: boolean; defaultAlarmOn: boolean; soundOn: boolean; hapticsOn: boolean; alertType: AlertType; repeatAlarm: boolean };
 }
